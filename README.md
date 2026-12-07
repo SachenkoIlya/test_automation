@@ -71,3 +71,5 @@
    docker compose up -d --build
 
 
+**Сслыка на гугл таблицу:**
+https://docs.google.com/spreadsheets/d/10EyFnO7-wx4pCAFN4ep_VZuN7qwcM0Um8mQqzEIVR60/edit?gid=0#gid=0
