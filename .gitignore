@@ -1,0 +1,38 @@
+# --- Секреты и ключи (НИКОГДА не коммитить!) ---
+.env
+.env.*
+!.env.example
+creds_json.json
+gsheets/creds_json.json
+service_account.json
+
+# --- Базы данных ---
+*.db
+*.sqlite
+*.sqlite3
+wb_analytics.db
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# --- Docker ---
+.dockerignore
+
+# --- ОС и IDE ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Логи и временные файлы ---
+*.log
+logs/
+reports/*.csv
+gsheets/creds.json
