@@ -1,7 +1,7 @@
 import os
 import json
 import gspread
-from gspread.utils import rowcol_to_a1
+from gspread.utils import a1_to_rowcol, rowcol_to_a1
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -54,38 +54,29 @@ def export_to_google_sheets(data: list[list]):
     sh = gc.open_by_key(spreadsheet_id)
     worksheet = sh.get_worksheet_by_id(sheet_gid)
 
-    # 3. Проверяем, есть ли данные на листе
-    existing_values = worksheet.get_all_values()
-    
-    if existing_values and any(row for row in existing_values):
-        num_rows = len(data)
-        num_cols = len(data[0]) if data else 1
-        
-        # Формируем A1-нотацию для конца диапазона, используя gspread.utils
-        end_cell = rowcol_to_a1(num_rows, num_cols)
-        clear_range = f"A1:{end_cell}"
-        
-        print(f"Очищаем диапазон: {clear_range}")
-        worksheet.batch_clear([clear_range])
-
-    # 4. Батчевая запись новых данных начиная с A1
-    print(f"Записываем {len(data)} строк в лист {sheet_gid}...")
-    
-    # Формируем диапазон: от A1 до конца наших данных
+    start_row, start_col = a1_to_rowcol(cell_range)
+   
     num_rows = len(data)
     num_cols = len(data[0]) if data else 1
-    end_cell = rowcol_to_a1(num_rows, num_cols)
-    update_range = f"A1:{end_cell}"
-    
-    # Подготовка запроса для batch_update
-    data_to_update = [
-        {
-            "range": update_range,  # например, 'A1:H10'
-            "values": data          # ваш список списков
-        }
-    ]
-    
-    # Выполняем батчевое обновление
-    worksheet.batch_update(data_to_update)
-    
-    print("Выгрузка завершена успешно!")
+
+    # 2. Вычисляем конечную ячейку
+    end_row = start_row + num_rows - 1
+    end_col = start_col + num_cols - 1
+    end_cell = rowcol_to_a1(end_row, end_col)
+
+    # 3. Формируем правильный диапазон (например, "D14:I27")
+    update_range = f"{cell_range}:{end_cell}"
+
+    # 4. Очистка (опционально, можно использовать тот же update_range)
+    existing_values = worksheet.get_all_values()
+    if existing_values and any(row for row in existing_values):
+        print(f"Очищаем диапазон: {update_range}")
+        worksheet.batch_clear([update_range])
+
+    # 5. Запись
+    print(f"Записываем {num_rows} строк в диапазон {update_range}...")
+    worksheet.update(
+        values=data,
+        range_name=update_range,
+        value_input_option='USER_ENTERED'
+    )
